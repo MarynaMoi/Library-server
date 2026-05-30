@@ -1,0 +1,24 @@
+GET http://localhost:5000/authors
+
+###
+GET http://localhost:5000/authors/16
+
+###
+POST http://localhost:5000/authors HTTP/1.1
+Content-Type: application/json
+
+{   "full_name": "Edgar Allan Poe - 3",
+  "email": "e-32-p@gmail.com",
+  "country": "United States of America"}
+
+###
+PUT http://localhost:5000/authors HTTP/1.1
+Content-Type: application/json
+
+{ "full_name":"Edgar Allan Poe - uu" ,
+    "country":"United States of America",
+    "email": "e-uu-p@gmail.com",
+    "id":"23"}  
+
+###
+DELETE http://localhost:5000/authors/22
