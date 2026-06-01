@@ -4,13 +4,17 @@ class BookController {
     try {
       const books = await db.query(
         `SELECT 
-        full_name, 
-        email, 
         books.id, 
-        nationalities.description  AS country
-          FROM books
-          JOIN nationalities ON nationalities.id = books.nationality_id
-          ORDER BY id`
+        books.title, 
+        books.description, 
+        books.image, 
+        genres.title  AS genre,
+        shelves.title  AS shelf,
+        shelves.description  AS shelf_description
+        FROM books
+          JOIN genres ON genres.id = books.genre_id
+          JOIN shelves ON shelves.id = books.shelf_id
+        ORDER BY books.id`
       )
       res.json(books.rows)
     } catch (error) {
@@ -27,12 +31,16 @@ class BookController {
       } = req
       const autor = await db.query(
         `SELECT 
-        full_name, 
-        email, 
         books.id, 
-        nationalities.description  AS country
-          FROM books
-          JOIN nationalities ON nationalities.id = books.nationality_id
+        books.title, 
+        books.description, 
+        books.image, 
+        genres.title  AS genre,
+        shelves.title  AS shelf,
+        shelves.description  AS shelf_description
+        FROM books
+          JOIN genres ON genres.id = books.genre_id
+          JOIN shelves ON shelves.id = books.shelf_id
           WHERE books.id=$1`,
         [bookId]
       )
@@ -44,25 +52,29 @@ class BookController {
   }
   async createBook (req, res) {
     try {
-      const { full_name, email,   country } = req.body
+      const { title, description,genre,  image, shelf} = req.body
 
       const newBook = await db.query(
         `INSERT INTO books (
-        full_name, 
-        email, 
-        nationality_id,
+        title, 
+        description,
+        genre_id, 
+        image, 
+        shelf_id, 
         "createdAt",
         "updatedAt"
       )
       VALUES (
         $1,
         $2,
-        (SELECT id FROM nationalities WHERE description = $3),
+        (SELECT genres.id FROM genres WHERE genres.title  = $3),
+        $4,
+        (SELECT shelves.id FROM shelves WHERE shelves.title  = $5),
         NOW(),
         NOW()
       )
       RETURNING *`,
-        [full_name, email, country]
+        [title, description,genre,  image, shelf]
       )
 
       res.json(newBook.rows[0])
@@ -73,16 +85,18 @@ class BookController {
   }
   async updateBook (req, res) {
     try {
-      const { full_name, email, country, id } = req.body
+      const { title, description,genre,  image, shelf, id } = req.body
       const updateBook = await db.query(
         `UPDATE books 
-        SET full_name=$1,
-        email=$2,
-        nationality_id=(SELECT id FROM nationalities WHERE description = $3),
-        "updatedAt" = NOW()
-        WHERE id=$4
+        SET title=$1, 
+        description=$2,
+        genre_id=(SELECT genres.id FROM genres WHERE genres.title =$3), 
+        image=$4, 
+        shelf_id=(SELECT shelves.id FROM shelves WHERE shelves.title=$5), 
+        "updatedAt"= NOW()
+        WHERE id=$6
         RETURNING *`,
-        [full_name, email, country, id]
+        [title, description,genre,  image, shelf, id]
       )
       res.json(updateBook.rows[0])
     } catch (error) {
