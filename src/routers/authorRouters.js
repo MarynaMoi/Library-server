@@ -1,4 +1,5 @@
 const {Router} = require('express')
+const {validatePerson} = require('../middleware/validate.mw')
 
 const AuthorController = require('../controllers/AuthorController')
 
@@ -6,7 +7,7 @@ const router = new Router()
 
 router.route('/')
 .get(AuthorController.getAuthors)
-.post(AuthorController.createAuthor)
+.post(validatePerson, AuthorController.createAuthor)
 .put(AuthorController.updateAuthor)
 
 router.route('/:authorId')
